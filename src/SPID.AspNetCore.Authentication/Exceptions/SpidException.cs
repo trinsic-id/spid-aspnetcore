@@ -165,6 +165,7 @@ public enum SpidErrorCode
     InvalidClaimType = 1112,
     CertificateRawStringNullOrEmpty = 1012,
     CertificateFindValueNullOrEmpty = 1013,
+    CorrelationFailed = 1014,
     IsPassiveTrue = 1115,
     AttributeConsumerServiceIndexNonCorretto = 1118,
     Anomalia30 = 1130,
