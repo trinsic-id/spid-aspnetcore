@@ -322,11 +322,14 @@ namespace SPID.AspNetCore.Authentication
             return null;
         }
 
-        private HandleRequestResult ValidateCorrelation(AuthenticationProperties properties)
+        internal HandleRequestResult? ValidateCorrelation(AuthenticationProperties properties)
         {
-            if (properties.GetCorrelationProperty() != null && !ValidateCorrelationId(properties))
+            // A successful callback consumes the correlation property before we save the SPID cookie.
+            // Let ASP.NET Core reject reused state as well as missing or invalid correlation cookies.
+            if (!ValidateCorrelationId(properties))
             {
-                return HandleRequestResult.Fail("Correlation failed.", properties);
+                return HandleRequestResult.Fail(
+                    new SpidException("SPID correlation failed.", SpidErrorCode.CorrelationFailed), properties);
             }
             return null;
         }
@@ -793,12 +796,6 @@ namespace SPID.AspNetCore.Authentication
 
         public static string GetSessionIndex(this AuthenticationProperties properties)
             => properties.Items["SessionIndex"];
-
-        public static void SetCorrelationProperty(this AuthenticationProperties properties, string correlationProperty)
-            => properties.Items[".xsrf"] = correlationProperty;
-
-        public static string GetCorrelationProperty(this AuthenticationProperties properties)
-            => properties.Items[".xsrf"];
 
         public static void Save(this AuthenticationProperties properties, HttpResponse response, ISecureDataFormat<AuthenticationProperties> encryptor)
             => response.Cookies.Append(SpidDefaults.CookieName, encryptor.Protect(properties),
